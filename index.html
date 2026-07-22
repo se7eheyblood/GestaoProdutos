@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão de Produtos - Firebase</title>
+  
+  <!-- Fonte Google Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Estilos Externos -->
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+  <!-- ================= TELA DE LOGIN ================= -->
+  <div id="login-screen" class="screen active">
+    <div class="auth-card">
+      <h2>Painel de Acesso</h2>
+      <p class="subtitle">Gestão de Estoque e Produtos</p>
+      
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">E-mail</label>
+          <input type="email" id="login-email" required placeholder="seu@email.com">
+        </div>
+        
+        <div class="form-group">
+          <label for="login-password">Senha</label>
+          <input type="password" id="login-password" required placeholder="••••••••">
+        </div>
+
+        <!-- Botões de Acesso e Cadastro -->
+        <div class="auth-buttons-group">
+          <button type="submit" class="btn btn-primary flex-1">Entrar</button>
+          <button type="button" id="btn-register" class="btn btn-secondary flex-1">Criar Conta</button>
+        </div>
+      </form>
+
+      <div class="divider"><span>ou</span></div>
+
+      <button id="btn-google" class="btn btn-google btn-block" type="button">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+        Entrar com Google
+      </button>
+
+      <div id="auth-error" class="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- ================= TELA PRINCIPAL (DASHBOARD) ================= -->
+  <div id="app-screen" class="screen">
+    
+    <!-- Navbar Topo -->
+    <header class="navbar">
+      <div class="nav-brand">📦 Gestão de Produtos</div>
+      <div class="user-info">
+        <span id="user-email-display">usuario@email.com</span>
+        <button id="btn-logout" class="btn btn-sm btn-outline" type="button">Sair</button>
+      </div>
+    </header>
+
+    <main class="container">
+      
+      <!-- Navegação por Abas -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-cadastro" type="button">Cadastrar / Editar</button>
+        <button class="tab-btn" data-tab="tab-relatorio-geral" id="btn-tab-geral" type="button">Relatório Geral</button>
+      </div>
+
+      <!-- ABA 1: FORMULÁRIO DE CADASTRO -->
+      <section id="tab-cadastro" class="tab-content active">
+        <div class="card">
+          <div class="card-header">
+            <h3>Dados do Produto</h3>
+            <div class="search-box">
+              <input type="text" id="search-input" placeholder="Buscar por Nome...">
+              <button id="btn-search" class="btn btn-sm btn-secondary" type="button">🔍 Buscar</button>
+            </div>
+          </div>
+
+          <form id="product-form">
+            <input type="hidden" id="prod-id">
+
+            <div class="form-grid">
+              <div class="form-group span-2">
+                <label for="prod-name">Nome do Produto *</label>
+                <input type="text" id="prod-name" required placeholder="Ex: Monitor Gamer 27'">
+              </div>
+
+              <div class="form-group">
+                <label for="prod-category">Categoria *</label>
+                <select id="prod-category" required>
+                  <option value="">Selecione...</option>
+                  <option value="Eletrônicos">Eletrônicos</option>
+                  <option value="Alimentos">Alimentos</option>
+                  <option value="Limpeza">Limpeza</option>
+                  <option value="Vestuário">Vestuário</option>
+                  <option value="Outros">Outros</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="prod-price">Preço (R$) *</label>
+                <input type="number" id="prod-price" step="0.01" min="0" required placeholder="99.90">
+              </div>
+
+              <div class="form-group">
+                <label for="prod-stock">Total em Estoque *</label>
+                <input type="number" id="prod-stock" min="0" step="1" required placeholder="10">
+              </div>
+
+              <div class="form-group">
+                <label for="prod-supplier">Fornecedor</label>
+                <input type="text" id="prod-supplier" placeholder="Ex: Tech Distribuidora">
+              </div>
+
+              <div class="form-group">
+                <label for="prod-mfg-date">Data de Fabricação</label>
+                <input type="date" id="prod-mfg-date">
+              </div>
+
+              <div class="form-group">
+                <label for="prod-exp-date">Data de Validade</label>
+                <input type="date" id="prod-exp-date">
+              </div>
+
+              <div class="form-group span-2">
+                <label for="prod-image">Foto do Produto</label>
+                <input type="file" id="prod-image" accept="image/*">
+                <div id="image-preview-container" class="hidden">
+                  <img id="image-preview" src="" alt="Pré-visualização">
+                </div>
+              </div>
+            </div>
+
+            <!-- Botões Ação CRUD -->
+            <div class="actions-bar">
+              <button type="submit" id="btn-save" class="btn btn-success">🟢 Cadastrar</button>
+              <button type="button" id="btn-update" class="btn btn-warning hidden">🟡 Alterar</button>
+              <button type="button" id="btn-delete" class="btn btn-danger hidden">🔴 Deletar</button>
+              <button type="button" id="btn-clear" class="btn btn-secondary">Limpar Form</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ABA 2: RELATÓRIO GERAL -->
+      <section id="tab-relatorio-geral" class="tab-content">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span>Total de Itens</span>
+            <strong id="kpi-total-items">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span>Investimento em Estoque</span>
+            <strong id="kpi-total-value">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Lista de Produtos</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Foto</th>
+                  <th>Nome</th>
+                  <th>Categoria</th>
+                  <th>Preço</th>
+                  <th>Estoque</th>
+                  <th>Total Investido</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="products-table-body">
+                <!-- Injetado via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL FICHA INDIVIDUAL -->
+  <div id="modal-details" class="modal">
+    <div class="modal-content">
+      <span class="close-modal">&times;</span>
+      <h3>Ficha Detalhada do Produto</h3>
+      <div id="modal-body" class="detail-card">
+        <!-- Injetado via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Script JS do Firebase -->
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
